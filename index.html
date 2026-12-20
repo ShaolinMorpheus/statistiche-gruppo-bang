@@ -114,6 +114,7 @@
       background: transparent; color: #e8d7b8; font-weight: 850;
     }
     .tab[aria-selected="true"] { background: linear-gradient(180deg, #8a4b16, #63300d); color: #fff3cf; box-shadow: inset 0 0 0 1px rgba(255,217,138,.45); }
+    .tab-icon, .tab-short { display: none; }
     .view[hidden] { display: none; }
     .grid { display: grid; gap: 16px; }
     .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -221,26 +222,69 @@
     dialog::backdrop { background: rgba(18, 31, 26, .52); backdrop-filter: blur(3px); }
     dialog h2 { margin-top: 0; }
     footer { margin-top: 22px; text-align: center; color: #cdbb98; font-size: .9rem; line-height: 1.5; }
-    @media (max-width: 720px) {
-      .shell { padding: 12px 12px 104px; }
+    @media (max-width: 900px), (pointer: coarse) and (max-width: 1100px) {
+      body { min-height: 100dvh; }
+      .shell { padding: 10px 10px calc(98px + env(safe-area-inset-bottom)); }
       header {
-        min-height: 430px; padding: 22px 19px; border-radius: 25px;
+        min-height: 258px; padding: 18px 17px 16px; border-radius: 24px;
         background:
-          linear-gradient(0deg, rgba(8,5,3,.92) 0%, rgba(8,5,3,.62) 48%, rgba(8,5,3,.04) 78%),
-          var(--cover-image) 68% center / cover no-repeat;
+          linear-gradient(0deg, rgba(8,5,3,.94) 0%, rgba(8,5,3,.66) 52%, rgba(8,5,3,.05) 82%),
+          var(--cover-image) 72% 38% / cover no-repeat;
       }
+      header::after { right: 16px; top: 10px; font-size: 1.45rem; }
+      .eyebrow { font-size: .7rem; margin-bottom: 4px; }
+      h1 { font-size: 2.35rem; }
+      .subtitle { margin-top: 7px; font-size: .94rem; line-height: 1.35; }
+      .header-tools { flex-wrap: nowrap; align-items: end; gap: 8px; margin-top: 14px; }
+      .status { min-height: 46px; padding: 9px 12px; font-size: .9rem; white-space: nowrap; }
+      .identity { flex: 1; min-width: 0; font-size: .74rem; }
+      .identity select { width: 100%; min-height: 46px; font-size: 16px; }
       nav.tabs {
-        position: fixed; left: 10px; right: 10px; top: auto; bottom: calc(10px + env(safe-area-inset-bottom));
-        margin: 0;
+        position: fixed; left: 10px; right: 10px; top: auto;
+        bottom: calc(10px + env(safe-area-inset-bottom));
+        margin: 0; padding: 6px; border-radius: 24px;
       }
-      .tab { min-height: 56px; font-size: .86rem; }
+      .tab {
+        min-height: 60px; padding: 7px 2px; border-radius: 18px;
+        display: grid; place-items: center; align-content: center; gap: 2px;
+        font-size: .8rem; line-height: 1.1;
+      }
+      .tab-icon { display: block; font-size: 1.22rem; line-height: 1; }
+      .tab-full { display: none; }
+      .tab-short { display: block; }
+      .grid { gap: 12px; }
       .grid.two, .form-grid { grid-template-columns: 1fr; }
-      .summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-      .summary-item { padding: 12px 10px; }
-      .summary-item b { font-size: 1.28rem; }
-      .card { padding: 17px; }
+      .card { padding: 16px 14px; border-radius: 20px; }
+      .card h2 { font-size: 1.32rem; }
+      .section-head { margin-bottom: 12px; }
+      .chips { gap: 8px; }
+      .chip { min-height: 52px; padding: 11px 14px; flex: 1 1 auto; }
+      .summary { gap: 8px; margin-bottom: 12px; }
+      .summary-item { padding: 11px 10px; border-radius: 15px; }
+      .summary-item b { font-size: 1.35rem; }
+      .summary-item span { font-size: .8rem; }
+      .podium { gap: 8px; margin-bottom: 14px; }
+      .podium-card { padding: 13px 6px 11px; }
+      .rank-list { gap: 8px; }
+      .rank-row { grid-template-columns: 36px minmax(0, 1fr) auto; gap: 10px; padding: 11px 12px; border-radius: 15px; }
+      .rank-num { width: 34px; height: 34px; }
+      .empty { padding: 18px 14px; }
+      .step { margin-top: 18px; }
+      input[type="text"], input[type="date"], textarea, select.input { min-height: 54px; font-size: 16px; }
+      .actions {
+        position: sticky; bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 15;
+        margin: 16px -4px -4px; padding: 8px; border-radius: 24px;
+        background: rgba(255,246,223,.92); box-shadow: 0 10px 26px rgba(63,32,5,.22);
+        backdrop-filter: blur(10px);
+      }
+      .actions .btn { flex: 1 1 140px; min-height: 56px; }
+      .match { padding: 14px; }
+      .match-actions .btn { min-height: 50px; }
       .inline-form { grid-template-columns: 1fr; }
-      .inline-form .btn { width: 100%; }
+      .inline-form .btn { width: 100%; min-height: 54px; }
+      .manage-row { padding: 10px 10px 10px 14px; }
+      .toast { bottom: calc(92px + env(safe-area-inset-bottom)); }
+      footer { margin: 16px 8px 0; font-size: .84rem; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
@@ -269,10 +313,10 @@
     </div>
 
     <nav class="tabs" aria-label="Sezioni">
-      <button class="tab" type="button" data-tab="classifica" aria-selected="true">Classifica</button>
-      <button class="tab" type="button" data-tab="nuova" aria-selected="false">Nuova partita</button>
-      <button class="tab" type="button" data-tab="storico" aria-selected="false">Storico</button>
-      <button class="tab" type="button" data-tab="gestione" aria-selected="false">Persone e giochi</button>
+      <button class="tab" type="button" data-tab="classifica" aria-selected="true"><span class="tab-icon" aria-hidden="true">★</span><span>Classifica</span></button>
+      <button class="tab" type="button" data-tab="nuova" aria-selected="false"><span class="tab-icon" aria-hidden="true">＋</span><span class="tab-full">Nuova partita</span><span class="tab-short">Nuova</span></button>
+      <button class="tab" type="button" data-tab="storico" aria-selected="false"><span class="tab-icon" aria-hidden="true">▤</span><span>Storico</span></button>
+      <button class="tab" type="button" data-tab="gestione" aria-selected="false"><span class="tab-icon" aria-hidden="true">⚑</span><span class="tab-full">Persone e giochi</span><span class="tab-short">Persone</span></button>
     </nav>
 
     <section id="view-classifica" class="view">
