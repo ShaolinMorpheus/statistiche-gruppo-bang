@@ -1,0 +1,1127 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#173f35">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Gruppo BANG">
+  <title>Gruppo BANG — Classifica giochi</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23173f35'/%3E%3Cpath d='M30 22h40v10c0 16-8 27-20 27S30 48 30 32z' fill='%23f2b33d'/%3E%3Cpath d='M30 28H18c0 14 7 22 17 23M70 28h12c0 14-7 22-17 23' fill='none' stroke='%23f2b33d' stroke-width='7'/%3E%3Cpath d='M50 59v13M35 82h30M42 72h16v10H42z' stroke='%23f2b33d' stroke-width='7' fill='%23f2b33d'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4efe4;
+      --paper: #fffaf0;
+      --ink: #1d2a26;
+      --muted: #68736e;
+      --green: #173f35;
+      --green-2: #1f6a55;
+      --mint: #dcefe5;
+      --amber: #f2b33d;
+      --amber-soft: #fff0cf;
+      --red: #b42318;
+      --red-soft: #feecea;
+      --line: #ddd2bd;
+      --shadow: 0 14px 36px rgba(37, 48, 40, .13);
+      --radius: 22px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 12% -8%, rgba(242,179,61,.34), transparent 34rem),
+        radial-gradient(circle at 105% 12%, rgba(31,106,85,.20), transparent 30rem),
+        var(--bg);
+      color: var(--ink);
+      font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: .52; }
+    :focus-visible { outline: 3px solid rgba(242,179,61,.85); outline-offset: 2px; }
+    .shell { width: min(1040px, 100%); margin: 0 auto; padding: 18px 16px 112px; }
+    header {
+      position: relative;
+      overflow: hidden;
+      border-radius: 30px;
+      padding: 26px;
+      color: #fffaf0;
+      background: linear-gradient(135deg, #102f28, #1f6a55 68%, #2b7a5d);
+      box-shadow: var(--shadow);
+    }
+    header::after {
+      content: "";
+      position: absolute;
+      width: 280px; height: 280px;
+      right: -105px; top: -130px;
+      border: 42px solid rgba(242,179,61,.20);
+      border-radius: 50%;
+    }
+    .eyebrow { margin: 0 0 6px; color: #ffd98a; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; font-size: .78rem; }
+    h1 { margin: 0; font-size: clamp(2rem, 7vw, 3.7rem); line-height: .98; letter-spacing: -.04em; max-width: 680px; }
+    .subtitle { margin: 12px 0 0; color: rgba(255,250,240,.84); max-width: 640px; line-height: 1.45; }
+    .header-tools { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-top: 22px; }
+    .status {
+      display: inline-flex; align-items: center; gap: 8px;
+      min-height: 44px; padding: 10px 14px; border-radius: 999px;
+      background: rgba(255,250,240,.14); border: 1px solid rgba(255,250,240,.22);
+      font-weight: 750;
+    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 4px rgba(242,179,61,.18); }
+    .dot.live { background: #63e6a4; box-shadow: 0 0 0 4px rgba(99,230,164,.18); }
+    .identity { display: grid; gap: 5px; font-size: .82rem; font-weight: 750; color: rgba(255,250,240,.82); }
+    .identity select {
+      min-height: 44px; border: 1px solid rgba(255,250,240,.25); border-radius: 999px;
+      padding: 9px 38px 9px 14px; background: #fffaf0; color: var(--ink); font-weight: 800;
+    }
+    .notice {
+      margin-top: 16px; padding: 15px 17px; border-radius: 18px;
+      background: var(--amber-soft); border: 1px solid #ecc978; line-height: 1.45;
+    }
+    .notice strong { color: #7a4b00; }
+    .notice[hidden] { display: none; }
+    nav.tabs {
+      position: sticky; top: 10px; z-index: 20;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      margin: 18px 0; padding: 6px; border-radius: 999px;
+      background: rgba(255,250,240,.9); border: 1px solid var(--line);
+      box-shadow: 0 10px 28px rgba(37,48,40,.10); backdrop-filter: blur(14px);
+    }
+    .tab {
+      min-height: 50px; border: 0; border-radius: 999px; padding: 9px 6px;
+      background: transparent; color: var(--muted); font-weight: 850;
+    }
+    .tab[aria-selected="true"] { background: var(--green); color: #fffaf0; }
+    .view[hidden] { display: none; }
+    .grid { display: grid; gap: 16px; }
+    .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .card {
+      background: rgba(255,250,240,.94); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 20px; box-shadow: 0 8px 26px rgba(37,48,40,.07);
+    }
+    .card h2, .card h3 { margin: 0; letter-spacing: -.025em; }
+    .card h2 { font-size: 1.45rem; }
+    .card h3 { font-size: 1.12rem; }
+    .muted { color: var(--muted); }
+    .small { font-size: .9rem; }
+    .section-head { display: flex; justify-content: space-between; align-items: start; gap: 14px; margin-bottom: 16px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 9px; }
+    .chip {
+      min-height: 48px; border: 1.5px solid var(--line); border-radius: 999px;
+      padding: 10px 16px; background: #fff; color: var(--ink); font-weight: 850;
+      transition: transform .14s ease, background .14s ease, border-color .14s ease;
+    }
+    .chip:active { transform: scale(.97); }
+    .chip[aria-pressed="true"], .chip.selected { background: var(--green); border-color: var(--green); color: #fffaf0; }
+    .chip.winner[aria-pressed="true"] { background: #8a5a00; border-color: #8a5a00; }
+    .summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+    .summary-item { padding: 15px; border-radius: 18px; background: var(--mint); }
+    .summary-item b { display: block; font-size: 1.55rem; line-height: 1; }
+    .summary-item span { color: #456057; font-size: .86rem; font-weight: 750; }
+    .podium { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; align-items: end; margin: 8px 0 18px; }
+    .podium-card { text-align: center; padding: 16px 8px 13px; border-radius: 20px; background: #fff; border: 1px solid var(--line); }
+    .podium-card.first { padding-top: 24px; background: linear-gradient(180deg, #fff3cf, #fff); border-color: #ecc978; }
+    .medal { display: grid; place-items: center; width: 44px; height: 44px; margin: 0 auto 8px; border-radius: 50%; background: var(--amber); font-weight: 950; }
+    .podium-card:nth-child(2) .medal { background: #d9dee2; }
+    .podium-card:nth-child(3) .medal { background: #e5aa7a; }
+    .podium-card strong { display: block; overflow-wrap: anywhere; }
+    .rank-list { display: grid; gap: 9px; }
+    .rank-row {
+      display: grid; grid-template-columns: 42px 1fr auto; gap: 12px; align-items: center;
+      padding: 13px 14px; border-radius: 17px; background: #fff; border: 1px solid #eee3cd;
+    }
+    .rank-num { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--mint); font-weight: 950; }
+    .rank-row .name { font-weight: 900; overflow-wrap: anywhere; }
+    .wins { text-align: right; }
+    .wins b { font-size: 1.25rem; }
+    .step { margin-top: 22px; }
+    .step:first-of-type { margin-top: 0; }
+    .step-title { display: flex; align-items: center; gap: 10px; margin-bottom: 11px; font-weight: 950; }
+    .step-num { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--amber); }
+    label.field { display: grid; gap: 7px; font-weight: 850; }
+    input[type="text"], input[type="date"], textarea, select.input {
+      width: 100%; min-height: 52px; border: 1.5px solid var(--line); border-radius: 15px;
+      padding: 12px 14px; background: #fff; color: var(--ink);
+    }
+    textarea { min-height: 78px; resize: vertical; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .btn {
+      min-height: 54px; border: 0; border-radius: 999px; padding: 13px 20px;
+      background: var(--green); color: #fffaf0; font-weight: 950;
+      box-shadow: 0 9px 20px rgba(23,63,53,.20);
+    }
+    .btn.secondary { background: #fff; color: var(--green); border: 1.5px solid var(--line); box-shadow: none; }
+    .btn.danger { background: var(--red); box-shadow: none; }
+    .btn.small-btn { min-height: 44px; padding: 9px 14px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    .actions .btn { flex: 1 1 180px; }
+    .banner { padding: 14px 16px; border-radius: 17px; margin-bottom: 16px; line-height: 1.45; }
+    .banner.info { background: var(--mint); }
+    .banner.warn { background: var(--red-soft); border: 1px solid #f3b8b2; }
+    .banner[hidden] { display: none; }
+    .match-list { display: grid; gap: 11px; }
+    .match {
+      padding: 16px; border-radius: 19px; background: #fff; border: 1px solid #eee3cd;
+    }
+    .match-top { display: flex; justify-content: space-between; gap: 12px; align-items: start; }
+    .game-tag { display: inline-block; padding: 5px 10px; border-radius: 999px; background: var(--mint); color: var(--green); font-weight: 900; font-size: .86rem; }
+    .winner-line { margin: 11px 0 4px; font-size: 1.16rem; }
+    .winner-line b { color: #7a4b00; }
+    .match-actions { display: flex; gap: 8px; margin-top: 13px; }
+    .match-actions .btn { flex: 1; }
+    .inline-form { display: grid; grid-template-columns: 1fr auto; gap: 9px; margin: 14px 0; }
+    .manage-list { display: grid; gap: 8px; }
+    .manage-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 11px 12px 11px 16px; border-radius: 16px; background: #fff; border: 1px solid #eee3cd;
+    }
+    .manage-row.inactive { opacity: .58; }
+    .empty { padding: 28px 18px; text-align: center; border: 1.5px dashed var(--line); border-radius: 19px; color: var(--muted); line-height: 1.5; }
+    .toast {
+      position: fixed; z-index: 60; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom));
+      width: min(520px, calc(100% - 32px)); transform: translate(-50%, 24px); opacity: 0; pointer-events: none;
+      padding: 15px 18px; border-radius: 17px; background: #17251f; color: #fffaf0;
+      box-shadow: var(--shadow); font-weight: 800; line-height: 1.4; transition: .22s ease;
+    }
+    .toast.show { transform: translate(-50%, 0); opacity: 1; }
+    .toast.error { background: #7c1d15; }
+    dialog {
+      width: min(440px, calc(100% - 32px)); border: 0; border-radius: 24px; padding: 24px;
+      background: var(--paper); color: var(--ink); box-shadow: var(--shadow);
+    }
+    dialog::backdrop { background: rgba(18, 31, 26, .52); backdrop-filter: blur(3px); }
+    dialog h2 { margin-top: 0; }
+    footer { margin-top: 22px; text-align: center; color: var(--muted); font-size: .9rem; line-height: 1.5; }
+    @media (max-width: 720px) {
+      .shell { padding: 12px 12px 104px; }
+      header { padding: 22px 19px; border-radius: 25px; }
+      nav.tabs {
+        position: fixed; left: 10px; right: 10px; top: auto; bottom: calc(10px + env(safe-area-inset-bottom));
+        margin: 0;
+      }
+      .tab { min-height: 56px; font-size: .86rem; }
+      .grid.two, .form-grid { grid-template-columns: 1fr; }
+      .summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .summary-item { padding: 12px 10px; }
+      .summary-item b { font-size: 1.28rem; }
+      .card { padding: 17px; }
+      .inline-form { grid-template-columns: 1fr; }
+      .inline-form .btn { width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <p class="eyebrow">Gruppo BANG</p>
+      <h1>Chi ha vinto?</h1>
+      <p class="subtitle">Classifica condivisa per Davide, Sara, Simone, Nico e chi si aggiunge alla compagnia.</p>
+      <div class="header-tools">
+        <span class="status"><span id="statusDot" class="dot"></span><span id="statusText">Caricamento…</span></span>
+        <label class="identity">Questo telefono è di
+          <select id="meSelect" aria-label="Chi sta usando questo telefono">
+            <option value="">Non specificato</option>
+          </select>
+        </label>
+      </div>
+    </header>
+
+    <div id="demoNotice" class="notice" hidden>
+      <strong>Modalità prova locale:</strong> Firebase non è ancora collegato, quindi i dati restano solo su questo dispositivo. Appena inseriamo la configurazione Firebase, la stessa pagina diventerà sincronizzata per tutti.
+    </div>
+
+    <nav class="tabs" aria-label="Sezioni">
+      <button class="tab" type="button" data-tab="classifica" aria-selected="true">Classifica</button>
+      <button class="tab" type="button" data-tab="nuova" aria-selected="false">Nuova partita</button>
+      <button class="tab" type="button" data-tab="storico" aria-selected="false">Storico</button>
+      <button class="tab" type="button" data-tab="gestione" aria-selected="false">Persone e giochi</button>
+    </nav>
+
+    <section id="view-classifica" class="view">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>Classifica</h2>
+            <p class="muted small" id="lastMatchText">Nessuna partita registrata.</p>
+          </div>
+        </div>
+        <div id="statsGameChips" class="chips" aria-label="Filtra classifica per gioco"></div>
+        <div style="height:16px"></div>
+        <div class="summary">
+          <div class="summary-item"><b id="totalMatches">0</b><span>partite</span></div>
+          <div class="summary-item"><b id="totalPlayers">0</b><span>giocatori</span></div>
+          <div class="summary-item"><b id="totalGames">0</b><span>giochi</span></div>
+        </div>
+        <div id="podium"></div>
+        <div id="rankList" class="rank-list"></div>
+      </div>
+    </section>
+
+    <section id="view-nuova" class="view" hidden>
+      <div class="card">
+        <div id="editBanner" class="banner info" hidden></div>
+        <div id="conflictBanner" class="banner warn" hidden></div>
+        <div class="section-head">
+          <div>
+            <h2 id="matchFormTitle">Registra una partita</h2>
+            <p class="muted small">Tre passaggi: gioco, partecipanti, vincitore o vincitori.</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-title"><span class="step-num">1</span> Che gioco avete fatto?</div>
+          <div id="matchGameChips" class="chips"></div>
+        </div>
+
+        <div class="step">
+          <div class="step-title"><span class="step-num">2</span> Chi ha partecipato?</div>
+          <div id="participantChips" class="chips"></div>
+          <p class="muted small">Servono almeno due partecipanti.</p>
+        </div>
+
+        <div class="step">
+          <div class="step-title"><span class="step-num">3</span> Chi ha vinto? <span class="muted small">(puoi selezionare più vincitori)</span></div>
+          <div id="winnerChips" class="chips"></div>
+          <p id="winnerHint" class="muted small">Prima scegli i partecipanti.</p>
+        </div>
+
+        <div class="step form-grid">
+          <label class="field">Data
+            <input id="matchDate" type="date">
+          </label>
+          <label class="field">Note della partita (facoltative)
+            <input id="matchNote" type="text" maxlength="200" placeholder="Es. finale tiratissima">
+          </label>
+        </div>
+
+        <div class="actions">
+          <button id="saveMatchBtn" class="btn" type="button">Salva partita</button>
+          <button id="cancelEditBtn" class="btn secondary" type="button" hidden>Annulla modifica</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-storico" class="view" hidden>
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>Storico partite</h2>
+            <p class="muted small">Dalla più recente alla più vecchia.</p>
+          </div>
+        </div>
+        <label class="field">Mostra
+          <select id="historyGameSelect" class="input"></select>
+        </label>
+        <div style="height:16px"></div>
+        <div id="matchList" class="match-list"></div>
+      </div>
+    </section>
+
+    <section id="view-gestione" class="view" hidden>
+      <div class="grid two">
+        <div class="card">
+          <h2>Persone</h2>
+          <p class="muted small">Aggiungi un amico o nascondi chi non gioca più. Lo storico resta intatto.</p>
+          <form id="addPersonForm" class="inline-form">
+            <input id="newPersonName" type="text" maxlength="40" autocomplete="off" placeholder="Nome della persona" aria-label="Nome della persona">
+            <button class="btn" type="submit">Aggiungi persona</button>
+          </form>
+          <div id="peopleList" class="manage-list"></div>
+        </div>
+
+        <div class="card">
+          <h2>Giochi</h2>
+          <p class="muted small">BANG!, Uno e Samurai Sword sono già pronti. Puoi aggiungerne altri.</p>
+          <form id="addGameForm" class="inline-form">
+            <input id="newGameName" type="text" maxlength="40" autocomplete="off" placeholder="Nome del gioco" aria-label="Nome del gioco">
+            <button class="btn" type="submit">Aggiungi gioco</button>
+          </form>
+          <div id="gamesList" class="manage-list"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <h2>Condividi con gli amici</h2>
+        <p class="muted">Manda loro questo link: contiene il codice della vostra stanza. Su iPhone possono aprirlo in Safari e scegliere <b>Condividi → Aggiungi alla schermata Home</b>.</p>
+        <div class="actions">
+          <button id="shareBtn" class="btn" type="button">Condividi link</button>
+          <button id="copyLinkBtn" class="btn secondary" type="button">Copia link</button>
+        </div>
+      </div>
+    </section>
+
+    <footer>Le modifiche alla stessa partita sono protette: se qualcuno l’ha già cambiata, la pagina te lo segnala invece di sovrascriverla.</footer>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <dialog id="confirmDialog">
+    <h2 id="confirmTitle">Confermi?</h2>
+    <p id="confirmText" class="muted"></p>
+    <div class="actions">
+      <button id="confirmYes" class="btn danger" type="button">Sì, elimina</button>
+      <button id="confirmNo" class="btn secondary" type="button">Annulla</button>
+    </div>
+  </dialog>
+
+  <script type="module">
+    // ============================================================
+    // CONFIGURAZIONE FIREBASE
+    // Valori del progetto Firebase "statistiche-gruppo-bang".
+    // Non sono password: identificano il progetto. La protezione
+    // dei dati è nelle regole Firestore e nel codice stanza.
+    // ============================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyCrgbQcDpUL_-A3tdiDftn0sK7EVldBwyM",
+      authDomain: "statistiche-gruppo-bang.firebaseapp.com",
+      projectId: "statistiche-gruppo-bang",
+      storageBucket: "statistiche-gruppo-bang.firebasestorage.app",
+      messagingSenderId: "427263840709",
+      appId: "1:427263840709:web:864539baab44446754fbac",
+      measurementId: "G-VE4JZ54ZDG"
+    };
+
+    const SEED_PEOPLE = ["Davide", "Sara", "Simone", "Nico"];
+    const SEED_GAMES = ["BANG!", "Uno", "Samurai Sword"];
+    const params = new URLSearchParams(location.search);
+    const firebaseConfigured = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);
+    const demoMode = params.get("demo") === "1" || !firebaseConfigured;
+
+    const $ = (id) => document.getElementById(id);
+    const els = {
+      statusDot: $("statusDot"), statusText: $("statusText"), meSelect: $("meSelect"),
+      demoNotice: $("demoNotice"), statsGameChips: $("statsGameChips"),
+      totalMatches: $("totalMatches"), totalPlayers: $("totalPlayers"), totalGames: $("totalGames"),
+      lastMatchText: $("lastMatchText"), podium: $("podium"), rankList: $("rankList"),
+      matchGameChips: $("matchGameChips"), participantChips: $("participantChips"),
+      winnerChips: $("winnerChips"), winnerHint: $("winnerHint"),
+      matchDate: $("matchDate"), matchNote: $("matchNote"), saveMatchBtn: $("saveMatchBtn"),
+      cancelEditBtn: $("cancelEditBtn"), editBanner: $("editBanner"), conflictBanner: $("conflictBanner"),
+      matchFormTitle: $("matchFormTitle"), historyGameSelect: $("historyGameSelect"),
+      matchList: $("matchList"), peopleList: $("peopleList"), gamesList: $("gamesList"),
+      toast: $("toast"), confirmDialog: $("confirmDialog"), confirmTitle: $("confirmTitle"),
+      confirmText: $("confirmText"), confirmYes: $("confirmYes"), confirmNo: $("confirmNo")
+    };
+
+    let state = { people: [], games: [], matches: [] };
+    let store = null;
+    let busy = false;
+    let statsGameId = "all";
+    let historyGameId = "all";
+    let selectedGameId = "";
+    let participantIds = new Set();
+    let winnerIds = new Set();
+    let editing = null; // { id, rev }
+    let toastTimer = null;
+    let confirmResolve = null;
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, ch => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+      }[ch]));
+    }
+
+    function slugify(value) {
+      return String(value)
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase().trim()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 56) || "senza-nome";
+    }
+
+    function cleanName(value) {
+      return String(value || "").replace(/\s+/g, " ").trim().slice(0, 40);
+    }
+
+    function newId(prefix) {
+      const raw = globalThis.crypto?.randomUUID
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+      return `${prefix}-${raw}`;
+    }
+
+    function todayLocal() {
+      const d = new Date();
+      const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
+      return local.toISOString().slice(0, 10);
+    }
+
+    function formatDate(isoDate) {
+      if (!isoDate) return "";
+      const d = new Date(`${isoDate}T12:00:00`);
+      return new Intl.DateTimeFormat("it-IT", { day: "numeric", month: "long", year: "numeric" }).format(d);
+    }
+
+    function timestampMillis(value) {
+      if (!value) return 0;
+      if (typeof value === "number") return value;
+      if (typeof value.toMillis === "function") return value.toMillis();
+      const parsed = Date.parse(value);
+      return Number.isNaN(parsed) ? 0 : parsed;
+    }
+
+    function sortPeople(people) {
+      return [...people].sort((a, b) =>
+        (a.sortOrder ?? 999999) - (b.sortOrder ?? 999999) || a.name.localeCompare(b.name, "it"));
+    }
+
+    function sortGames(games) {
+      return [...games].sort((a, b) =>
+        (a.sortOrder ?? 999999) - (b.sortOrder ?? 999999) || a.name.localeCompare(b.name, "it"));
+    }
+
+    function sortMatches(matches) {
+      return [...matches].sort((a, b) =>
+        String(b.playedAt).localeCompare(String(a.playedAt)) ||
+        timestampMillis(b.createdAt) - timestampMillis(a.createdAt));
+    }
+
+    function activePeople() { return sortPeople(state.people.filter(p => p.active)); }
+    function activeGames() { return sortGames(state.games.filter(g => g.active)); }
+    function visibleMatches() { return sortMatches(state.matches.filter(m => !m.deleted)); }
+    function personById(id) { return state.people.find(p => p.id === id); }
+    function matchWinnerIds(match) {
+      if (Array.isArray(match.winnerIds) && match.winnerIds.length) return match.winnerIds;
+      return match.winnerId ? [match.winnerId] : [];
+    }
+    function matchWinnerNames(match) {
+      if (Array.isArray(match.winnerNames) && match.winnerNames.length) return match.winnerNames;
+      return match.winnerName ? [match.winnerName] : matchWinnerIds(match).map(id => personById(id)?.name || "Senza nome");
+    }
+    function formatNames(names) {
+      if (names.length <= 1) return names[0] || "";
+      return `${names.slice(0, -1).join(", ")} e ${names[names.length - 1]}`;
+    }
+    function gameById(id) { return state.games.find(g => g.id === id); }
+    function meName() {
+      const me = personById(els.meSelect.value);
+      return me ? me.name : "Telefono senza nome";
+    }
+
+    function showToast(message, isError = false) {
+      els.toast.textContent = message;
+      els.toast.className = `toast show${isError ? " error" : ""}`;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { els.toast.className = "toast"; }, 4200);
+    }
+
+    function friendlyError(error) {
+      if (error?.code === "duplicate") return error.message;
+      if (error?.code === "conflict") return "Questa partita è stata modificata da un’altra persona. Ho ricaricato i dati aggiornati: controllali prima di salvare di nuovo.";
+      if (error?.code === "permission-denied") return "Firebase ha rifiutato la modifica. Controlla che le regole Firestore siano state pubblicate.";
+      if (error?.code === "unavailable" || error?.code === "failed-precondition") return "Connessione non disponibile in questo momento. Riprova tra poco.";
+      return error?.message || "Qualcosa non ha funzionato. Riprova.";
+    }
+
+    async function runBusy(action, successMessage) {
+      if (busy) return;
+      busy = true;
+      document.querySelectorAll("button").forEach(b => { b.dataset.wasDisabled = b.disabled ? "1" : ""; b.disabled = true; });
+      try {
+        const result = await action();
+        if (successMessage) showToast(typeof successMessage === "function" ? successMessage(result) : successMessage);
+        return result;
+      } catch (error) {
+        console.error(error);
+        showToast(friendlyError(error), true);
+        return null;
+      } finally {
+        busy = false;
+        document.querySelectorAll("button").forEach(b => { b.disabled = b.dataset.wasDisabled === "1"; delete b.dataset.wasDisabled; });
+        render();
+      }
+    }
+
+    function askConfirm(title, text) {
+      els.confirmTitle.textContent = title;
+      els.confirmText.textContent = text;
+      els.confirmDialog.showModal();
+      return new Promise(resolve => { confirmResolve = resolve; });
+    }
+    els.confirmYes.addEventListener("click", () => { els.confirmDialog.close(); confirmResolve?.(true); });
+    els.confirmNo.addEventListener("click", () => { els.confirmDialog.close(); confirmResolve?.(false); });
+    els.confirmDialog.addEventListener("cancel", () => confirmResolve?.(false));
+
+    function seedPerson(name, index) {
+      const now = Date.now();
+      return {
+        id: `person-${slugify(name)}`, name, nameKey: slugify(name), active: true,
+        sortOrder: index + 1, rev: 1, createdAt: now, updatedAt: now, updatedBy: "Sistema"
+      };
+    }
+    function seedGame(name, index) {
+      const now = Date.now();
+      return {
+        id: `game-${slugify(name)}`, name, nameKey: slugify(name), active: true,
+        sortOrder: index + 1, rev: 1, createdAt: now, updatedAt: now, updatedBy: "Sistema"
+      };
+    }
+
+    class LocalStore {
+      constructor() {
+        this.key = "classifica-giochi-demo-v1";
+        this.listeners = new Set();
+        window.addEventListener("storage", (event) => {
+          if (event.key === this.key) this.emit();
+        });
+      }
+      read() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(this.key) || "null");
+          if (parsed?.people && parsed?.games && parsed?.matches) return parsed;
+        } catch {}
+        const seeded = {
+          people: SEED_PEOPLE.map(seedPerson),
+          games: SEED_GAMES.map(seedGame),
+          matches: []
+        };
+        localStorage.setItem(this.key, JSON.stringify(seeded));
+        return seeded;
+      }
+      write(data) {
+        localStorage.setItem(this.key, JSON.stringify(data));
+        this.emit();
+      }
+      emit() {
+        const data = this.read();
+        this.listeners.forEach(cb => cb(structuredClone(data)));
+      }
+      async init(onState) {
+        this.listeners.add(onState);
+        this.emit();
+      }
+      async addNamed(collection, prefix, rawName, updatedBy) {
+        const name = cleanName(rawName);
+        if (!name) throw new Error("Scrivi un nome.");
+        const data = this.read();
+        const id = `${prefix}-${slugify(name)}`;
+        const existing = data[collection].find(x => x.id === id);
+        if (existing?.active) {
+          const e = new Error(`“${existing.name}” è già presente.`); e.code = "duplicate"; throw e;
+        }
+        if (existing) {
+          existing.active = true; existing.rev += 1; existing.updatedAt = Date.now(); existing.updatedBy = updatedBy;
+          this.write(data);
+          return { reactivated: true, item: existing };
+        }
+        const item = {
+          id, name, nameKey: slugify(name), active: true,
+          sortOrder: Math.max(0, ...data[collection].map(x => x.sortOrder || 0)) + 1,
+          rev: 1, createdAt: Date.now(), updatedAt: Date.now(), updatedBy
+        };
+        data[collection].push(item);
+        this.write(data);
+        return { reactivated: false, item };
+      }
+      addPerson(name, updatedBy) { return this.addNamed("people", "person", name, updatedBy); }
+      addGame(name, updatedBy) { return this.addNamed("games", "game", name, updatedBy); }
+      async setNamedActive(collection, id, active, expectedRev, updatedBy) {
+        const data = this.read();
+        const item = data[collection].find(x => x.id === id);
+        if (!item) throw new Error("Elemento non trovato.");
+        if (item.rev !== expectedRev) { const e = new Error("Conflitto"); e.code = "conflict"; throw e; }
+        item.active = active; item.rev += 1; item.updatedAt = Date.now(); item.updatedBy = updatedBy;
+        this.write(data);
+      }
+      setPersonActive(id, active, rev, by) { return this.setNamedActive("people", id, active, rev, by); }
+      setGameActive(id, active, rev, by) { return this.setNamedActive("games", id, active, rev, by); }
+      async addMatch(match) {
+        const data = this.read();
+        const now = Date.now();
+        data.matches.push({ ...match, id: newId("match"), rev: 1, deleted: false, createdAt: now, updatedAt: now });
+        this.write(data);
+      }
+      async updateMatch(id, expectedRev, match) {
+        const data = this.read();
+        const existing = data.matches.find(m => m.id === id);
+        if (!existing || existing.deleted) throw new Error("Partita non trovata.");
+        if (existing.rev !== expectedRev) { const e = new Error("Conflitto"); e.code = "conflict"; throw e; }
+        Object.assign(existing, match, { rev: existing.rev + 1, updatedAt: Date.now() });
+        this.write(data);
+      }
+      async deleteMatch(id, expectedRev, updatedBy) {
+        const data = this.read();
+        const existing = data.matches.find(m => m.id === id);
+        if (!existing || existing.deleted) throw new Error("Partita non trovata.");
+        if (existing.rev !== expectedRev) { const e = new Error("Conflitto"); e.code = "conflict"; throw e; }
+        existing.deleted = true; existing.rev += 1; existing.updatedAt = Date.now(); existing.updatedBy = updatedBy;
+        this.write(data);
+      }
+    }
+
+    function getOrCreateRoomCode() {
+      const hash = new URLSearchParams(location.hash.replace(/^#/, ""));
+      const fromHash = hash.get("room") || "";
+      if (/^[A-Za-z0-9_-]{16,80}$/.test(fromHash)) {
+        localStorage.setItem("classifica-giochi-room", fromHash);
+        return fromHash;
+      }
+      const saved = localStorage.getItem("classifica-giochi-room") || "";
+      if (/^[A-Za-z0-9_-]{16,80}$/.test(saved)) {
+        history.replaceState(null, "", `${location.pathname}${location.search}#room=${saved}`);
+        return saved;
+      }
+      const bytes = new Uint8Array(18);
+      crypto.getRandomValues(bytes);
+      const code = btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+      localStorage.setItem("classifica-giochi-room", code);
+      history.replaceState(null, "", `${location.pathname}${location.search}#room=${code}`);
+      return code;
+    }
+
+    class FirestoreStore {
+      constructor(roomCode) {
+        this.roomCode = roomCode;
+        this.parts = { people: [], games: [], matches: [] };
+        this.ready = new Set();
+        this.onState = null;
+      }
+      async init(onState) {
+        this.onState = onState;
+        const [{ initializeApp }, firestore] = await Promise.all([
+          import("https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js")
+        ]);
+        this.fs = firestore;
+        const app = initializeApp(firebaseConfig);
+        this.db = firestore.getFirestore(app);
+        this.roomRef = firestore.doc(this.db, "rooms", this.roomCode);
+        this.peopleRef = firestore.collection(this.db, "rooms", this.roomCode, "people");
+        this.gamesRef = firestore.collection(this.db, "rooms", this.roomCode, "games");
+        this.matchesRef = firestore.collection(this.db, "rooms", this.roomCode, "matches");
+        await this.ensureSeed();
+        const subscribe = (name, ref) => firestore.onSnapshot(ref, snap => {
+          this.parts[name] = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          this.ready.add(name);
+          if (this.ready.size === 3) this.emit();
+        }, error => {
+          console.error(error);
+          setStatus("Errore di sincronizzazione", false);
+          showToast(friendlyError(error), true);
+        });
+        subscribe("people", this.peopleRef);
+        subscribe("games", this.gamesRef);
+        subscribe("matches", this.matchesRef);
+      }
+      emit() { this.onState?.(structuredClone(this.parts)); }
+      async ensureSeed() {
+        const { runTransaction, doc, serverTimestamp } = this.fs;
+        await runTransaction(this.db, async (tx) => {
+          const room = await tx.get(this.roomRef);
+          if (room.exists()) return;
+          tx.set(this.roomRef, { version: 1, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+          SEED_PEOPLE.forEach((name, i) => {
+            const p = seedPerson(name, i);
+            const { id, createdAt, updatedAt, ...data } = p;
+            tx.set(doc(this.peopleRef, id), { ...data, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+          });
+          SEED_GAMES.forEach((name, i) => {
+            const g = seedGame(name, i);
+            const { id, createdAt, updatedAt, ...data } = g;
+            tx.set(doc(this.gamesRef, id), { ...data, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+          });
+        });
+      }
+      async addNamed(collectionRef, prefix, rawName, updatedBy) {
+        const name = cleanName(rawName);
+        if (!name) throw new Error("Scrivi un nome.");
+        const { runTransaction, doc, serverTimestamp } = this.fs;
+        const ref = doc(collectionRef, `${prefix}-${slugify(name)}`);
+        return runTransaction(this.db, async (tx) => {
+          const snap = await tx.get(ref);
+          if (snap.exists() && snap.data().active) {
+            const e = new Error(`“${snap.data().name}” è già presente.`); e.code = "duplicate"; throw e;
+          }
+          if (snap.exists()) {
+            tx.update(ref, { active: true, rev: snap.data().rev + 1, updatedAt: serverTimestamp(), updatedBy });
+            return { reactivated: true };
+          }
+          tx.set(ref, {
+            name, nameKey: slugify(name), active: true, sortOrder: Date.now(),
+            rev: 1, createdAt: serverTimestamp(), updatedAt: serverTimestamp(), updatedBy
+          });
+          return { reactivated: false };
+        });
+      }
+      addPerson(name, by) { return this.addNamed(this.peopleRef, "person", name, by); }
+      addGame(name, by) { return this.addNamed(this.gamesRef, "game", name, by); }
+      async setNamedActive(collectionRef, id, active, expectedRev, updatedBy) {
+        const { runTransaction, doc, serverTimestamp } = this.fs;
+        const ref = doc(collectionRef, id);
+        await runTransaction(this.db, async (tx) => {
+          const snap = await tx.get(ref);
+          if (!snap.exists()) throw new Error("Elemento non trovato.");
+          if (snap.data().rev !== expectedRev) { const e = new Error("Conflitto"); e.code = "conflict"; throw e; }
+          tx.update(ref, { active, rev: expectedRev + 1, updatedAt: serverTimestamp(), updatedBy });
+        });
+      }
+      setPersonActive(id, active, rev, by) { return this.setNamedActive(this.peopleRef, id, active, rev, by); }
+      setGameActive(id, active, rev, by) { return this.setNamedActive(this.gamesRef, id, active, rev, by); }
+      async addMatch(match) {
+        const { doc, setDoc, serverTimestamp } = this.fs;
+        await setDoc(doc(this.matchesRef, newId("match")), {
+          ...match, rev: 1, deleted: false, createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+        });
+      }
+      async updateMatch(id, expectedRev, match) {
+        const { runTransaction, doc, serverTimestamp } = this.fs;
+        const ref = doc(this.matchesRef, id);
+        await runTransaction(this.db, async (tx) => {
+          const snap = await tx.get(ref);
+          if (!snap.exists() || snap.data().deleted) throw new Error("Partita non trovata.");
+          if (snap.data().rev !== expectedRev) { const e = new Error("Conflitto"); e.code = "conflict"; throw e; }
+          tx.update(ref, { ...match, rev: expectedRev + 1, updatedAt: serverTimestamp() });
+        });
+      }
+      async deleteMatch(id, expectedRev, updatedBy) {
+        const { runTransaction, doc, serverTimestamp } = this.fs;
+        const ref = doc(this.matchesRef, id);
+        await runTransaction(this.db, async (tx) => {
+          const snap = await tx.get(ref);
+          if (!snap.exists() || snap.data().deleted) throw new Error("Partita non trovata.");
+          if (snap.data().rev !== expectedRev) { const e = new Error("Conflitto"); e.code = "conflict"; throw e; }
+          tx.update(ref, { deleted: true, rev: expectedRev + 1, updatedAt: serverTimestamp(), updatedBy });
+        });
+      }
+    }
+
+    function setStatus(text, live) {
+      els.statusText.textContent = text;
+      els.statusDot.classList.toggle("live", Boolean(live));
+    }
+
+    function chipButton(label, selected, onClick, extraClass = "") {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = `chip ${extraClass}`.trim();
+      b.textContent = label;
+      b.setAttribute("aria-pressed", selected ? "true" : "false");
+      b.addEventListener("click", onClick);
+      return b;
+    }
+
+    function renderIdentity() {
+      const saved = localStorage.getItem("classifica-giochi-me") || "";
+      const current = els.meSelect.value || saved;
+      els.meSelect.innerHTML = `<option value="">Non specificato</option>` +
+        sortPeople(state.people).map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`).join("");
+      els.meSelect.value = state.people.some(p => p.id === current) ? current : "";
+    }
+
+    function computeStats() {
+      const matches = visibleMatches().filter(m => statsGameId === "all" || m.gameId === statsGameId);
+      const rows = new Map();
+      const ensure = (id, name) => {
+        if (!rows.has(id)) rows.set(id, { id, name, wins: 0, played: 0 });
+        return rows.get(id);
+      };
+      sortPeople(state.people).forEach(p => ensure(p.id, p.name));
+      matches.forEach(m => {
+        (m.participantIds || []).forEach((id, i) => {
+          ensure(id, m.participantNames?.[i] || personById(id)?.name || "Senza nome").played += 1;
+        });
+        matchWinnerIds(m).forEach((id, i) => {
+          ensure(id, matchWinnerNames(m)[i] || personById(id)?.name || "Senza nome").wins += 1;
+        });
+      });
+      return {
+        matches,
+        rows: [...rows.values()]
+          .map(r => ({ ...r, rate: r.played ? Math.round((r.wins / r.played) * 100) : 0 }))
+          .sort((a, b) => b.wins - a.wins || b.rate - a.rate || b.played - a.played || a.name.localeCompare(b.name, "it"))
+      };
+    }
+
+    function renderStats() {
+      els.statsGameChips.replaceChildren(
+        chipButton("Tutti i giochi", statsGameId === "all", () => { statsGameId = "all"; render(); }),
+        ...activeGames().map(g => chipButton(g.name, statsGameId === g.id, () => { statsGameId = g.id; render(); }))
+      );
+      const { matches, rows } = computeStats();
+      const allMatches = visibleMatches();
+      els.totalMatches.textContent = matches.length;
+      els.totalPlayers.textContent = activePeople().length;
+      els.totalGames.textContent = activeGames().length;
+      const last = allMatches[0];
+      els.lastMatchText.textContent = last
+        ? `Ultima partita: ${last.gameName}, vinta da ${formatNames(matchWinnerNames(last))} il ${formatDate(last.playedAt)}.`
+        : "Nessuna partita registrata.";
+
+      const podiumRows = rows.filter(r => r.wins > 0).slice(0, 3);
+      if (!podiumRows.length) {
+        els.podium.innerHTML = `<div class="empty">Ancora nessuna vittoria registrata.<br>La prima serata giochi deciderà il podio.</div>`;
+      } else {
+        const order = podiumRows.length === 3 ? [podiumRows[1], podiumRows[0], podiumRows[2]] : podiumRows;
+        const places = podiumRows.length === 3 ? [2, 1, 3] : podiumRows.map((_, i) => i + 1);
+        els.podium.innerHTML = `<div class="podium">${order.map((r, i) => `
+          <div class="podium-card ${places[i] === 1 ? "first" : ""}">
+            <div class="medal">${places[i]}</div>
+            <strong>${escapeHtml(r.name)}</strong>
+            <span class="muted small">${r.wins} ${r.wins === 1 ? "vittoria" : "vittorie"}</span>
+          </div>`).join("")}</div>`;
+      }
+
+      els.rankList.innerHTML = rows.length ? rows.map((r, i) => `
+        <div class="rank-row">
+          <div class="rank-num">${i + 1}</div>
+          <div>
+            <div class="name">${escapeHtml(r.name)}</div>
+            <div class="muted small">${r.played} ${r.played === 1 ? "partita" : "partite"} · ${r.rate}% vittorie</div>
+          </div>
+          <div class="wins"><b>${r.wins}</b><div class="muted small">${r.wins === 1 ? "vittoria" : "vittorie"}</div></div>
+        </div>`).join("")
+        : `<div class="empty">Aggiungi almeno una persona dalla sezione “Persone e giochi”.</div>`;
+    }
+
+    function renderMatchForm() {
+      const games = activeGames();
+      if (!games.some(g => g.id === selectedGameId)) selectedGameId = games[0]?.id || "";
+      participantIds = new Set([...participantIds].filter(id => state.people.some(p => p.id === id && (p.active || participantIds.has(id)))));
+      winnerIds = new Set([...winnerIds].filter(id => participantIds.has(id)));
+
+      els.matchGameChips.replaceChildren(...games.map(g =>
+        chipButton(g.name, selectedGameId === g.id, () => { selectedGameId = g.id; render(); })));
+      if (!games.length) els.matchGameChips.innerHTML = `<span class="muted">Nessun gioco attivo.</span>`;
+
+      const people = sortPeople(state.people.filter(p => p.active || participantIds.has(p.id)));
+      els.participantChips.replaceChildren(...people.map(p =>
+        chipButton(p.name, participantIds.has(p.id), () => {
+          participantIds.has(p.id) ? participantIds.delete(p.id) : participantIds.add(p.id);
+          winnerIds = new Set([...winnerIds].filter(id => participantIds.has(id)));
+          render();
+        })));
+      if (!people.length) els.participantChips.innerHTML = `<span class="muted">Nessuna persona attiva.</span>`;
+
+      const participants = people.filter(p => participantIds.has(p.id));
+      els.winnerChips.replaceChildren(...participants.map(p =>
+        chipButton(`🏆 ${p.name}`, winnerIds.has(p.id), () => {
+          winnerIds.has(p.id) ? winnerIds.delete(p.id) : winnerIds.add(p.id);
+          render();
+        }, "winner")));
+      els.winnerHint.textContent = participants.length < 2
+        ? "Scegli almeno due partecipanti."
+        : winnerIds.size ? `${winnerIds.size === 1 ? "Vincitore selezionato" : "Vincitori selezionati"}: ${formatNames(participants.filter(p => winnerIds.has(p.id)).map(p => p.name))}.` : "Tocca uno o più vincitori.";
+
+      const currentEditing = editing ? state.matches.find(m => m.id === editing.id) : null;
+      const conflict = Boolean(editing && (!currentEditing || currentEditing.deleted || currentEditing.rev !== editing.rev));
+      els.editBanner.hidden = !editing;
+      if (editing) {
+        els.editBanner.innerHTML = `<b>Stai modificando una partita già registrata.</b> Se un’altra persona la cambia mentre la modifichi, il salvataggio verrà bloccato per non sovrascrivere il suo lavoro.`;
+      }
+      els.conflictBanner.hidden = !conflict;
+      if (conflict) {
+        els.conflictBanner.innerHTML = `<b>Attenzione:</b> questa partita è appena stata modificata o eliminata da un’altra persona. Annulla la modifica e riaprila dallo storico per vedere i dati aggiornati.`;
+      }
+      els.matchFormTitle.textContent = editing ? "Modifica partita" : "Registra una partita";
+      els.saveMatchBtn.textContent = editing ? "Salva modifiche" : "Salva partita";
+      els.cancelEditBtn.hidden = !editing;
+      els.saveMatchBtn.disabled = busy || conflict || !selectedGameId || participantIds.size < 2 || winnerIds.size < 1;
+    }
+
+    function renderHistory() {
+      const games = sortGames(state.games);
+      els.historyGameSelect.innerHTML = `<option value="all">Tutte le partite</option>` +
+        games.map(g => `<option value="${escapeHtml(g.id)}">${escapeHtml(g.name)}</option>`).join("");
+      els.historyGameSelect.value = games.some(g => g.id === historyGameId) ? historyGameId : "all";
+      historyGameId = els.historyGameSelect.value;
+
+      const matches = visibleMatches().filter(m => historyGameId === "all" || m.gameId === historyGameId);
+      if (!matches.length) {
+        els.matchList.innerHTML = `<div class="empty">Nessuna partita in questa vista.</div>`;
+        return;
+      }
+      els.matchList.replaceChildren(...matches.map(m => {
+        const card = document.createElement("article");
+        card.className = "match";
+        card.innerHTML = `
+          <div class="match-top">
+            <span class="game-tag">${escapeHtml(m.gameName)}</span>
+            <span class="muted small">${escapeHtml(formatDate(m.playedAt))}</span>
+          </div>
+          <p class="winner-line">🏆 ${matchWinnerNames(m).length === 1 ? "Vince" : "Vincono"} <b>${escapeHtml(formatNames(matchWinnerNames(m)))}</b></p>
+          <div class="muted small">Partecipanti: ${escapeHtml((m.participantNames || []).join(", "))}</div>
+          ${m.note ? `<p>${escapeHtml(m.note)}</p>` : ""}
+          <div class="muted small">Ultimo aggiornamento: ${escapeHtml(m.updatedBy || "non specificato")}</div>
+          <div class="match-actions">
+            <button class="btn secondary small-btn" type="button" data-edit>Modifica</button>
+            <button class="btn danger small-btn" type="button" data-delete>Elimina</button>
+          </div>`;
+        card.querySelector("[data-edit]").addEventListener("click", () => startEdit(m.id));
+        card.querySelector("[data-delete]").addEventListener("click", async () => {
+          const yes = await askConfirm("Eliminare questa partita?",
+            `${m.gameName} del ${formatDate(m.playedAt)}, vinta da ${formatNames(matchWinnerNames(m))}. La classifica verrà ricalcolata.`);
+          if (!yes) return;
+          await runBusy(() => store.deleteMatch(m.id, m.rev, meName()), "Partita eliminata.");
+        });
+        return card;
+      }));
+    }
+
+    function renderManage() {
+      const makeRows = (items, kind) => items.length ? items.map(item => {
+        const row = document.createElement("div");
+        row.className = `manage-row${item.active ? "" : " inactive"}`;
+        row.innerHTML = `<b>${escapeHtml(item.name)}</b>`;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn secondary small-btn";
+        btn.textContent = item.active ? "Nascondi" : "Riattiva";
+        btn.addEventListener("click", () => runBusy(
+          () => kind === "person"
+            ? store.setPersonActive(item.id, !item.active, item.rev, meName())
+            : store.setGameActive(item.id, !item.active, item.rev, meName()),
+          item.active ? `“${item.name}” nascosto.` : `“${item.name}” riattivato.`
+        ));
+        row.append(btn);
+        return row;
+      }) : [Object.assign(document.createElement("div"), { className: "empty", textContent: "Nessun elemento." })];
+
+      els.peopleList.replaceChildren(...makeRows(sortPeople(state.people), "person"));
+      els.gamesList.replaceChildren(...makeRows(sortGames(state.games), "game"));
+    }
+
+    function render() {
+      renderIdentity();
+      renderStats();
+      renderMatchForm();
+      renderHistory();
+      renderManage();
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === tab ? "true" : "false"));
+      ["classifica", "nuova", "storico", "gestione"].forEach(name => {
+        $(`view-${name}`).hidden = name !== tab;
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+    function resetMatchForm() {
+      editing = null;
+      participantIds = new Set();
+      winnerIds = new Set();
+      els.matchDate.value = todayLocal();
+      els.matchNote.value = "";
+      render();
+    }
+
+    function startEdit(matchId) {
+      const m = state.matches.find(x => x.id === matchId && !x.deleted);
+      if (!m) { showToast("Partita non trovata: forse è stata eliminata.", true); return; }
+      editing = { id: m.id, rev: m.rev };
+      selectedGameId = m.gameId;
+      participantIds = new Set(m.participantIds || []);
+      winnerIds = new Set(matchWinnerIds(m));
+      els.matchDate.value = m.playedAt || todayLocal();
+      els.matchNote.value = m.note || "";
+      switchTab("nuova");
+      render();
+    }
+
+    els.cancelEditBtn.addEventListener("click", resetMatchForm);
+    els.historyGameSelect.addEventListener("change", () => { historyGameId = els.historyGameSelect.value; renderHistory(); });
+    els.meSelect.addEventListener("change", () => localStorage.setItem("classifica-giochi-me", els.meSelect.value));
+
+    els.saveMatchBtn.addEventListener("click", async () => {
+      const game = gameById(selectedGameId);
+      const participants = sortPeople(state.people.filter(p => participantIds.has(p.id)));
+      const winners = participants.filter(p => winnerIds.has(p.id));
+      if (!game || participants.length < 2 || !winners.length) {
+        showToast("Scegli gioco, almeno due partecipanti e almeno un vincitore.", true);
+        return;
+      }
+      const payload = {
+        gameId: game.id,
+        gameName: game.name,
+        participantIds: participants.map(p => p.id),
+        participantNames: participants.map(p => p.name),
+        winnerIds: winners.map(p => p.id),
+        winnerNames: winners.map(p => p.name),
+        playedAt: els.matchDate.value || todayLocal(),
+        note: els.matchNote.value.trim().slice(0, 200),
+        updatedBy: meName()
+      };
+      const wasEditing = Boolean(editing);
+      const result = await runBusy(
+        () => wasEditing ? store.updateMatch(editing.id, editing.rev, payload) : store.addMatch(payload),
+        wasEditing ? "Partita aggiornata." : `Vittoria di ${formatNames(winners.map(p => p.name))} registrata.`
+      );
+      if (result !== null) {
+        resetMatchForm();
+        switchTab("classifica");
+      }
+    });
+
+    $("addPersonForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const input = $("newPersonName");
+      const name = cleanName(input.value);
+      const result = await runBusy(
+        () => store.addPerson(name, meName()),
+        r => r?.reactivated ? `“${name}” riattivato.` : `“${name}” aggiunto.`
+      );
+      if (result !== null) input.value = "";
+    });
+
+    $("addGameForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const input = $("newGameName");
+      const name = cleanName(input.value);
+      const result = await runBusy(
+        () => store.addGame(name, meName()),
+        r => r?.reactivated ? `“${name}” riattivato.` : `“${name}” aggiunto.`
+      );
+      if (result !== null) input.value = "";
+    });
+
+    async function copyLink() {
+      try {
+        await navigator.clipboard.writeText(location.href);
+        showToast("Link copiato. Mandalo solo ai tuoi amici.");
+      } catch {
+        showToast(`Copia questo link: ${location.href}`, true);
+      }
+    }
+    $("copyLinkBtn").addEventListener("click", copyLink);
+    $("shareBtn").addEventListener("click", async () => {
+      if (navigator.share) {
+        try { await navigator.share({ title: "Gruppo BANG — Classifica giochi", url: location.href }); }
+        catch {}
+      } else {
+        await copyLink();
+      }
+    });
+
+    async function init() {
+      els.matchDate.value = todayLocal();
+      els.demoNotice.hidden = !demoMode;
+      store = demoMode ? new LocalStore() : new FirestoreStore(getOrCreateRoomCode());
+      setStatus(demoMode ? "Prova locale" : "Collegamento a Firebase…", false);
+      try {
+        await store.init((nextState) => {
+          state = nextState;
+          setStatus(demoMode ? "Prova locale" : "Sincronizzato", !demoMode);
+          render();
+        });
+        render();
+      } catch (error) {
+        console.error(error);
+        setStatus("Collegamento non riuscito", false);
+        showToast(friendlyError(error), true);
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
