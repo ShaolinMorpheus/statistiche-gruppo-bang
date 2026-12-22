@@ -445,7 +445,7 @@
 
         <div class="card">
           <h2>Giochi</h2>
-          <p class="muted small">BANG!, Uno e Samurai Sword sono già pronti. Puoi aggiungerne altri.</p>
+          <p class="muted small">BANG!, Uno, Samurai Sword e The Down sono già pronti. Puoi aggiungerne altri.</p>
           <form id="addGameForm" class="inline-form">
             <input id="newGameName" type="text" maxlength="40" autocomplete="off" placeholder="Nome del gioco" aria-label="Nome del gioco">
             <button class="btn" type="submit">Aggiungi gioco</button>
@@ -464,7 +464,7 @@
       </div>
     </section>
 
-    <footer>Le modifiche alla stessa partita sono protette: se qualcuno l’ha già cambiata, la pagina te lo segnala invece di sovrascriverla.<br><span class="small">Versione smartphone v6 · motto</span></footer>
+    <footer>Le modifiche alla stessa partita sono protette: se qualcuno l’ha già cambiata, la pagina te lo segnala invece di sovrascriverla.<br><span class="small">Versione smartphone v7 · The Down</span></footer>
   </main>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -496,7 +496,7 @@
     };
 
     const SEED_PEOPLE = ["Davide", "Sara", "Simone", "Nico"];
-    const SEED_GAMES = ["BANG!", "Uno", "Samurai Sword"];
+    const SEED_GAMES = ["BANG!", "Uno", "Samurai Sword", "The Down"];
     const params = new URLSearchParams(location.search);
     const firebaseConfigured = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);
     const demoMode = params.get("demo") === "1" || !firebaseConfigured;
@@ -683,7 +683,15 @@
       read() {
         try {
           const parsed = JSON.parse(localStorage.getItem(this.key) || "null");
-          if (parsed?.people && parsed?.games && parsed?.matches) return parsed;
+          if (parsed?.people && parsed?.games && parsed?.matches) {
+            let changed = false;
+            SEED_GAMES.forEach((name, i) => {
+              const g = seedGame(name, i);
+              if (!parsed.games.some(x => x.id === g.id)) { parsed.games.push(g); changed = true; }
+            });
+            if (changed) localStorage.setItem(this.key, JSON.stringify(parsed));
+            return parsed;
+          }
         } catch {}
         const seeded = {
           people: SEED_PEOPLE.map(seedPerson),
@@ -823,7 +831,19 @@
         const { runTransaction, doc, serverTimestamp } = this.fs;
         await runTransaction(this.db, async (tx) => {
           const room = await tx.get(this.roomRef);
-          if (room.exists()) return;
+          if (room.exists()) {
+            const gameSnaps = [];
+            for (const [i, name] of SEED_GAMES.entries()) {
+              const g = seedGame(name, i);
+              gameSnaps.push({ g, snap: await tx.get(doc(this.gamesRef, g.id)) });
+            }
+            gameSnaps.forEach(({ g, snap }) => {
+              if (snap.exists()) return;
+              const { id, createdAt, updatedAt, ...data } = g;
+              tx.set(doc(this.gamesRef, id), { ...data, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+            });
+            return;
+          }
           tx.set(this.roomRef, { version: 1, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
           SEED_PEOPLE.forEach((name, i) => {
             const p = seedPerson(name, i);
